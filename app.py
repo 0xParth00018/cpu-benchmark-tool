@@ -1,11 +1,9 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Benchmark
 from benchmark import run_benchmark
-from flask import jsonify
 import psutil
-
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'secret123'
@@ -96,6 +94,8 @@ def run_benchmark_route():
 
     return redirect(url_for('dashboard'))
 
+
+# CPU INFO API
 @app.route('/cpu_info')
 @login_required
 def cpu_info():
@@ -108,7 +108,6 @@ def cpu_info():
     }
 
     return jsonify(cpu_data)
-
 
 
 # LOGOUT

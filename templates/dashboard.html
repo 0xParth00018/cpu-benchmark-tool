@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>CPU Benchmark Dashboard</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -16,136 +17,176 @@
 
 <div class="container mt-4">
 
-    <!-- CPU INFO CARD -->
-    <div class="card shadow mb-4">
-        <div class="card-header bg-primary text-white">
-            CPU Hardware Information
-        </div>
-        <div class="card-body">
-            <div class="row text-center">
-                <div class="col">
-                    <h6>Total Cores</h6>
-                    <h4 id="cores">-</h4>
-                </div>
-                <div class="col">
-                    <h6>Physical Cores</h6>
-                    <h4 id="physical_cores">-</h4>
-                </div>
-                <div class="col">
-                    <h6>Frequency (MHz)</h6>
-                    <h4 id="frequency">-</h4>
-                </div>
-                <div class="col">
-                    <h6>Usage (%)</h6>
-                    <h4 id="usage">-</h4>
-                </div>
-            </div>
-        </div>
-    </div>
+<!-- CPU INFO CARD -->
+<div class="card shadow mb-4">
+<div class="card-header bg-primary text-white">
+CPU Hardware Information
+</div>
 
-    <!-- RUN BENCHMARK BUTTON -->
-    <div class="text-center mb-4">
-        <button id="benchmarkBtn" class="btn btn-success btn-lg">
-            Run Benchmark
-        </button>
-    </div>
+<div class="card-body">
+<div class="row text-center">
 
-    <!-- LIVE CPU USAGE GRAPH -->
-    <div class="card shadow mb-4">
-        <div class="card-header bg-dark text-white">
-            Live CPU Usage
-        </div>
-        <div class="card-body">
-            <canvas id="cpuChart"></canvas>
-        </div>
-    </div>
+<div class="col">
+<h6>Total Cores</h6>
+<h4 id="cores">-</h4>
+</div>
 
-    <!-- HISTORY TABLE -->
-    <div class="card shadow">
-        <div class="card-header bg-dark text-white">
-            Benchmark History
-        </div>
+<div class="col">
+<h6>Physical Cores</h6>
+<h4 id="physical_cores">-</h4>
+</div>
 
-        <div class="card-body">
-            <table class="table table-striped table-bordered text-center">
-                <thead class="table-dark">
-                    <tr>
-                        <th>CPU</th>
-                        <th>Single Core</th>
-                        <th>Multi Core</th>
-                        <th>Time (sec)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for result in results %}
-                    <tr>
-                        <td>{{ result.cpu_name }}</td>
-                        <td>{{ "%.2f"|format(result.single_core_score) }}</td>
-                        <td>{{ "%.2f"|format(result.multi_core_score) }}</td>
-                        <td>{{ "%.2f"|format(result.time_taken) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="col">
+<h6>Frequency (MHz)</h6>
+<h4 id="frequency">-</h4>
+</div>
+
+<div class="col">
+<h6>CPU Usage (%)</h6>
+<h4 id="usage">-</h4>
+</div>
+
+</div>
+</div>
+</div>
+
+
+<!-- BENCHMARK BUTTON -->
+<div class="text-center mb-4">
+<button id="benchmarkBtn" class="btn btn-success btn-lg">
+Run Benchmark
+</button>
+</div>
+
+
+<!-- CPU GRAPH -->
+<div class="card shadow mb-4">
+<div class="card-header bg-dark text-white">
+Live CPU Usage
+</div>
+
+<div class="card-body">
+<canvas id="cpuChart"></canvas>
+</div>
+</div>
+
+
+<!-- BENCHMARK HISTORY -->
+<div class="card shadow">
+
+<div class="card-header bg-dark text-white">
+Benchmark History
+</div>
+
+<div class="card-body">
+
+<table class="table table-striped table-bordered text-center">
+
+<thead class="table-dark">
+<tr>
+<th>CPU</th>
+<th>Single Core</th>
+<th>Multi Core</th>
+<th>Time (sec)</th>
+</tr>
+</thead>
+
+<tbody>
+{% for result in results %}
+<tr>
+<td>{{ result.cpu_name }}</td>
+<td>{{ "%.2f"|format(result.single_core_score) }}</td>
+<td>{{ "%.2f"|format(result.multi_core_score) }}</td>
+<td>{{ "%.2f"|format(result.time_taken) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+
+</div>
+</div>
 
 </div>
 
+
 <script>
+
+// Benchmark button
 document.getElementById("benchmarkBtn").addEventListener("click", function() {
-    window.location.href = "/run_benchmark";
+window.location.href="/run_benchmark";
 });
 
-// Chart.js Setup
-const ctx = document.getElementById('cpuChart').getContext('2d');
 
-let cpuChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: [],
-        datasets: [{
-            label: 'CPU Usage %',
-            data: [],
-            borderColor: 'blue',
-            borderWidth: 2,
-            fill: false
-        }]
-    },
-    options: {
-        scales: {
-            y: {
-                min: 0,
-                max: 100
-            }
-        }
-    }
+// Chart Setup
+const ctx=document.getElementById('cpuChart').getContext('2d');
+
+let cpuChart=new Chart(ctx,{
+type:'line',
+data:{
+labels:[],
+datasets:[{
+label:'CPU Usage %',
+data:[],
+borderColor:'blue',
+borderWidth:2,
+fill:false
+}]
+},
+options:{
+scales:{
+y:{
+min:0,
+max:100
+}
+}
+}
 });
 
-// Fetch CPU Data Every 2 Seconds
-setInterval(() => {
-    fetch('/cpu_info')
-    .then(response => response.json())
-    .then(data => {
 
-        document.getElementById("cores").innerText = data.cores;
-        document.getElementById("physical_cores").innerText = data.physical_cores;
-        document.getElementById("frequency").innerText = data.frequency.toFixed(2);
-        document.getElementById("usage").innerText = data.usage;
+// WARNING FLAG
+let warningShown=false;
 
-        // Update chart
-        if (cpuChart.data.labels.length > 10) {
-            cpuChart.data.labels.shift();
-            cpuChart.data.datasets[0].data.shift();
-        }
 
-        cpuChart.data.labels.push('');
-        cpuChart.data.datasets[0].data.push(data.usage);
+// Fetch CPU data every 2 seconds
+setInterval(()=>{
 
-        cpuChart.update();
-    });
+fetch('/cpu_info')
+.then(response=>response.json())
+.then(data=>{
 
-}, 2000);
+document.getElementById("cores").innerText=data.cores;
+document.getElementById("physical_cores").innerText=data.physical_cores;
+document.getElementById("frequency").innerText=data.frequency.toFixed(2);
+document.getElementById("usage").innerText=data.usage;
+
+
+// ⚠ CPU WARNING
+if(data.usage>50 && !warningShown){
+alert("⚠ CPU usage is above 50%! Close unnecessary applications.");
+warningShown=true;
+}
+
+if(data.usage<=50){
+warningShown=false;
+}
+
+
+// Update chart
+if(cpuChart.data.labels.length>10){
+cpuChart.data.labels.shift();
+cpuChart.data.datasets[0].data.shift();
+}
+
+cpuChart.data.labels.push('');
+cpuChart.data.datasets[0].data.push(data.usage);
+
+cpuChart.update();
+
+});
+
+},2000);
+
 </script>
 
 </body>
